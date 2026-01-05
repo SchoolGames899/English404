@@ -3,7 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pixel Survivor Arena</title>
+    <title>Google</title>
+    <link rel="icon" href="https://www.google.com/favicon.ico" type="image/x-icon">
+    <script>
+        (function () {
+            const fakeTitle = 'Google';
+            const fakeUrl = 'https://www.google.com';
+            document.title = fakeTitle;
+            if (window.history && window.history.replaceState) {
+                try {
+                    window.history.replaceState(null, fakeTitle, fakeUrl);
+                } catch (err) {
+                    // Cross-origin errors are expected in some environments, ignore.
+                }
+            }
+        })();
+    </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
@@ -252,7 +267,7 @@
         #damage-layer { position: absolute; pointer-events: none; width: 100%; height: 100%; z-index: 5000; }
         .dmg-num { position: absolute; font-weight: bold; font-size: 16px; animation: floatUp 0.8s forwards; text-shadow: 2px 2px 0 #000; white-space: nowrap; }
         @keyframes floatUp { 
-            0% { transform: translateY(0) scale(1); opacity: 1; }
+            0% { transform: translateY(0) scale(1); opacity: 1; } 
             100% { transform: translateY(-50px) scale(1.2); opacity: 0; }
         }
 
@@ -316,9 +331,42 @@
         
         #save-key-input { width: 100%; height: 60px; background: #111; color: #fff; border: 2px solid #555; padding: 10px; font-family: monospace; resize: none; }
 
+        /* LEAVE SITE BUTTON */
+        .leave-site-button {
+            position: fixed;
+            top: 120px;
+            right: 1rem;
+            z-index: 50000;
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            border: 1px solid rgba(248, 250, 252, 0.5);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.6), rgba(244, 63, 94, 0.7));
+            color: #f8fafc;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            box-shadow: 0 15px 30px rgba(2, 6, 23, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            font-family: 'Inter', sans-serif; /* Use clean font for this utility */
+        }
+        .leave-site-button:hover {
+            transform: translateY(-1px);
+        }
+        .leave-site-button:focus-visible {
+            outline: 3px solid rgba(59, 130, 246, 0.8);
+            outline-offset: 3px;
+        }
+
     </style>
 </head>
 <body>
+
+<button id="leaveSiteButton" class="leave-site-button" type="button" aria-label="Leave this page">
+    Leave Site
+</button>
 
 <div id="transition-layer">
     <canvas id="transition-canvas"></canvas>
@@ -357,10 +405,13 @@
     <div id="title-screen">
         <h1 style="font-size: 50px; line-height: 1.5; color: #ff2a6d;">PIXEL<br>SURVIVOR<br>ARENA</h1>
         <button class="btn" style="font-size: 20px; padding: 20px 40px;" onclick="ui.startGame()">PLAY</button>
-        <div style="margin-top: 40px; display: flex; flex-direction: column; align-items: center;">
-            <div style="font-size: 10px; color: #aaa; margin-bottom: 5px;">LOAD SAVE DATA</div>
-            <input type="text" id="load-input" style="padding:10px; width:200px; background:#222; color:#fff; border:1px solid #555; text-align:center" placeholder="Paste Save Key">
-            <button class="btn" onclick="SaveSystem.loadFromInput()">LOAD</button>
+        <div style="margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+            <div style="font-size: 10px; color: #aaa;">LOAD SAVE DATA</div>
+            <button class="btn" style="font-size: 10px; width: 220px; border-color: #05d9e8; color: #05d9e8;" onclick="SaveSystem.load()">RESTORE AUTO-SAVE</button>
+            <div style="display: flex; gap: 5px;">
+                <input type="text" id="load-input" style="padding:10px; width:130px; background:#222; color:#fff; border:1px solid #555; text-align:center" placeholder="Paste Save Key">
+                <button class="btn" style="padding: 10px;" onclick="SaveSystem.loadFromInput()">LOAD</button>
+            </div>
         </div>
     </div>
 
@@ -483,7 +534,7 @@
 /* --- ASSETS & SPRITES --- */
 var PAL = { k:'#000', w:'#fff', g:'#555', r:'#f00', b:'#0ff', y:'#ffd700', p:'#d0f', skin:'#fcb', br:'#840', gr:'#0f0', s:'#ffccaa', d:'#222', sil:'#bcd', o:'#8B4513', m:'#800080' };
 var SPRITES = {
-    h_warlock: ["____pppp____","___pyyyyp___","__pyyssssy__","__pyskbksy__","__pysskssy__","__pyyyyyyp__","_ppyyyyyypp_","p_pppppppp_p","p_pppppppp_p","p_pp_pp_pp_p","p_pp_pp_pp_p","__pp_pp_pp__"],
+    h_warlock: ["____pppp____","___pyyyyp___","__pyyssssy__","__pysksksy__","__pysskssy__","__pyyyyyyp__","_ppyyyyyypp_","p_pppppppp_p","p_pppppppp_p","p_pp_pp_pp_p","p_pp_pp_pp_p","__pp_pp_pp__"],
     h_paladin: ["____kkkk____","___kwyywk___","__kwyssssyw_","__wyskbksyw_","__wysskssyw_","__wyyyyyyw__","_wwyyyyyyww_","w_wwwwwwww_w","w_wwwwwwww_w","w_ww_ww_ww_w","w_ww_ww_ww_w","__ww_ww_ww__"],
     h_pyro:    ["____rrrr____","___ryyyyr___","__ryyssssyr_","__ryskbksyr_","__rysskssyr_","__ryyyyyyr__","_rryyyyyyrr_","r_rrrrrrrr_r","r_rrrrrrrr_r","r_rr_rr_rr_r","r_rr_rr_rr_r","__rr_rr_rr__"],
     h_necro:   ["____kkkk____","___kggggk___","__kgsssssgk_","__gsskbksg__","__gsskbksg__","__ggssssgg__","_kkggggggkk_","k_kkkkkkkk_k","k_kkkkkkkk_k","k_kk_kk_kk_k","k_kk_kk_kk_k","__kk_kk_kk__"],
@@ -802,6 +853,14 @@ var SaveSystem = {
                 if(loaded.signature === 'PSA_REL_V1') {
                     this.d = {...this.d, ...loaded};
                 }
+                this.upd();
+                
+                // When explicitly loading (via Restore button), ensure UI updates and transition
+                const title = document.getElementById('title-screen');
+                if(title && !title.classList.contains('hidden')) {
+                    alert("SESSION RESTORED!");
+                    ui.startGame(); // Transition to menu
+                }
             } catch(e){} 
         }
         if (typeof this.d.vol === 'undefined') this.d.vol = true;
@@ -809,14 +868,15 @@ var SaveSystem = {
         this.upd(); 
     },
     export: function() { 
-        // Minified export (No runData, short keys)
+        // Export including Run Data
         const m = {
             g: this.d.gold,
             k: this.d.kills,
             u: this.d.unlockedMaps,
             h: this.d.heroes,
             c: this.d.curHero,
-            w: this.d.weps
+            w: this.d.weps,
+            r: this.d.runData // Include Run Data
         };
         // Prefix 'PSA2' to identify new format
         document.getElementById('save-key-input').value = 'PSA2' + btoa(JSON.stringify(m)); 
@@ -845,12 +905,12 @@ var SaveSystem = {
                 this.d.heroes = m.h ?? this.d.heroes;
                 this.d.curHero = m.c ?? this.d.curHero;
                 this.d.weps = m.w ?? this.d.weps;
-                this.d.runData = null; // Clear run data on import
+                this.d.runData = m.r ?? null; // Restore run data
                 this.save();
                 alert("DATA IMPORTED!");
                 GAME.selMap = this.d.selMap || 1; 
                 renderBattleScreen();
-                renderHeroes(); // Refresh UI
+                renderHeroes(); 
                 if(ui) ui.startGame();
             } catch(e) { alert("CORRUPT KEY"); }
         } else {
@@ -2293,17 +2353,57 @@ function showDetail(item, owned, type, name) {
     }
 }
 
+// === NEW: LEAVE SITE & AUTO-SAVE LOGIC ===
+(function () {
+    const leaveButton = document.getElementById('leaveSiteButton');
+    let hasLeftSite = false;
+
+    const leaveSite = () => {
+        if (hasLeftSite) return;
+        SaveSystem.save(); // Ensure save before leaving
+        hasLeftSite = true;
+        // Use replace so the game page is not kept in history.
+        location.replace('https://google.com');
+    };
+
+    if (leaveButton) {
+        leaveButton.addEventListener('click', leaveSite);
+    }
+
+    // Auto-save on visibility change or unload
+    window.addEventListener('beforeunload', () => {
+        SaveSystem.save();
+    });
+    
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            SaveSystem.save();
+        }
+    });
+
+    const isTabCloseShortcut = (event) => {
+        const key = (event.key || '').toLowerCase();
+        if (key === 'w' && (event.ctrlKey || event.metaKey)) return true;
+        if (key === 'f4' && (event.ctrlKey || event.altKey || event.metaKey)) return true;
+        return false;
+    };
+    
+    window.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented) return;
+        if (isTabCloseShortcut(event)) {
+            // Best effort save before shortcut closes tab
+            SaveSystem.save();
+        }
+    });
+})();
+
 window.onload=function() { 
     genAssets(); 
-    SaveSystem.load(); 
+    // Auto-load removed to force Title Screen interaction unless configured otherwise
+    // SaveSystem.load(); 
     IN.init();
     resizeGame();
     document.addEventListener('click', ()=>{if(AU.ctx && AU.ctx.state==='suspended')AU.ctx.resume();});
-    
-    // AUTO SAVE ON EXIT
-    window.addEventListener('beforeunload', () => {
-        if(GAME.on) GAME.saveRun();
-    });
 };
 </script>
 </body>
