@@ -808,40 +808,71 @@ var SaveSystem = {
         if(this.d.selMap) GAME.selMap = this.d.selMap;
         this.upd(); 
     },
-    export: function() { document.getElementById('save-key-input').value = btoa(JSON.stringify(this.d)); },
+    export: function() { 
+        // Minified export (No runData, short keys)
+        const m = {
+            g: this.d.gold,
+            k: this.d.kills,
+            u: this.d.unlockedMaps,
+            h: this.d.heroes,
+            c: this.d.curHero,
+            w: this.d.weps
+        };
+        // Prefix 'PSA2' to identify new format
+        document.getElementById('save-key-input').value = 'PSA2' + btoa(JSON.stringify(m)); 
+    },
     import: function() {
         try {
-            const v = document.getElementById('save-key-input').value;
-            if(!v) return;
-            const loaded = JSON.parse(atob(v));
-            if(loaded.signature !== 'PSA_REL_V1') throw new Error("Invalid Save");
-            this.d = loaded;
-            this.save();
-            alert("DATA IMPORTED!");
-            GAME.selMap = this.d.selMap || 1; 
-            renderBattleScreen();
-            ui.startGame();
+            const v = document.getElementById('save-key-input').value.trim();
+            this.processImport(v);
         } catch(e) { alert("INVALID SAVE KEY"); }
+    },
+    loadFromInput: function() {
+        try {
+            const v = document.getElementById('load-input').value.trim();
+            this.processImport(v);
+        } catch(e) { alert("INVALID SAVE KEY"); }
+    },
+    processImport: function(v) {
+        if(!v) return;
+        if(v.startsWith('PSA2')) {
+            // New Short Format
+            try {
+                const m = JSON.parse(atob(v.substring(4)));
+                this.d.gold = m.g ?? this.d.gold;
+                this.d.kills = m.k ?? this.d.kills;
+                this.d.unlockedMaps = m.u ?? this.d.unlockedMaps;
+                this.d.heroes = m.h ?? this.d.heroes;
+                this.d.curHero = m.c ?? this.d.curHero;
+                this.d.weps = m.w ?? this.d.weps;
+                this.d.runData = null; // Clear run data on import
+                this.save();
+                alert("DATA IMPORTED!");
+                GAME.selMap = this.d.selMap || 1; 
+                renderBattleScreen();
+                renderHeroes(); // Refresh UI
+                if(ui) ui.startGame();
+            } catch(e) { alert("CORRUPT KEY"); }
+        } else {
+            // Legacy Format
+            try {
+                const loaded = JSON.parse(atob(v));
+                if(loaded.signature !== 'PSA_REL_V1') throw new Error("Invalid Save");
+                this.d = {...this.d, ...loaded};
+                this.save();
+                alert("DATA IMPORTED!");
+                GAME.selMap = this.d.selMap || 1; 
+                renderBattleScreen();
+                renderHeroes();
+                if(ui) ui.startGame();
+            } catch(e) { alert("INVALID SAVE KEY"); }
+        }
     },
     reset: function() {
         if(confirm("ARE YOU SURE? THIS WILL DELETE ALL PROGRESS!")) {
             localStorage.removeItem('psv5');
             location.reload();
         }
-    },
-    loadFromInput: function() {
-        try {
-            const v = document.getElementById('load-input').value;
-            if(!v) return;
-            const loaded = JSON.parse(atob(v));
-            if(loaded.signature !== 'PSA_REL_V1') throw new Error("Invalid Save");
-            this.d = loaded;
-            this.save();
-            alert("LOAD SUCCESSFUL!");
-            GAME.selMap = this.d.selMap || 1; 
-            renderBattleScreen();
-            ui.startGame();
-        } catch(e) { alert("INVALID SAVE KEY"); }
     },
     upd: function() { 
         document.querySelectorAll('#coin-display, #shop-coins, #armory-gold, #header-gold').forEach(e=>e.innerText = `GOLD: ${this.d.gold}`);
